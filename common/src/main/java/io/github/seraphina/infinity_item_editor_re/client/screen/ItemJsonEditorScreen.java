@@ -138,7 +138,6 @@ final class ItemJsonEditorScreen extends CompatScreen {
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        ModSource.LOGGER.error("JSON_SCREEN_CHAR {} focused={} boxFocused={} active={} visible={}", event.codepoint(), this.getFocused(), this.jsonBox != null && this.jsonBox.isFocused(), this.jsonBox != null && this.jsonBox.active, this.jsonBox != null && this.jsonBox.visible);
         if (this.jsonBox != null) {
             setFocused(this.jsonBox);
             this.jsonBox.setFocused(true);
@@ -584,12 +583,10 @@ final class ItemJsonEditorScreen extends CompatScreen {
 
         @Override
         public boolean charTyped(CharacterEvent event) {
-            ModSource.LOGGER.error("JSON_BOX_CHAR {} focused={} active={} visible={} textLength={} cursor={}", event.codepoint(), isFocused(), this.active, this.visible, this.text.length(), this.cursor);
             return charTyped(event.codepoint(), 0);
         }
 
         public boolean charTyped(int codePoint, int modifiers) {
-            ModSource.LOGGER.error("JSON_BOX_INSERT {} allowed={} focused={} active={} visible={}", codePoint, StringUtil.isAllowedChatCharacter(codePoint), isFocused(), this.active, this.visible);
             if (!StringUtil.isAllowedChatCharacter(codePoint)) {
                 return false;
             }
@@ -624,6 +621,12 @@ final class ItemJsonEditorScreen extends CompatScreen {
             }
             insertText(Character.toString(codePoint));
             return true;
+        }
+
+        @Override
+        public void setFocused(boolean focused) {
+            super.setFocused(focused);
+            Minecraft.getInstance().onTextInputFocusChange(this, focused);
         }
 
         private static MouseButtonEvent mouseEvent(double mouseX, double mouseY, int button) {
