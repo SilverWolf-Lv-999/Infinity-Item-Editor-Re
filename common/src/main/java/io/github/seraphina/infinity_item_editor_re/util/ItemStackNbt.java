@@ -321,7 +321,7 @@ public final class ItemStackNbt {
                 && !NbtCompat.getBoolean(NbtCompat.getCompound(components, "minecraft:trim"), "show_in_tooltip")) {
             hideFlags |= 128;
         }
-        if (components.contains("minecraft:hide_additional_tooltip")) {
+        if (hasHiddenAdditionalTooltip(components)) {
             hideFlags |= 32;
         }
         if (hideFlags != 0) {
@@ -423,7 +423,28 @@ public final class ItemStackNbt {
         writeBlockEntityComponents(itemId, customData, components);
 
         if ((hideFlags & 32) != 0) {
-            components.put("minecraft:hide_additional_tooltip", new CompoundTag());
+            for (String componentKey : List.of(
+                    "minecraft:banner_patterns",
+                    "minecraft:bees",
+                    "minecraft:block_entity_data",
+                    "minecraft:block_state",
+                    "minecraft:bundle_contents",
+                    "minecraft:charged_projectiles",
+                    "minecraft:container",
+                    "minecraft:container_loot",
+                    "minecraft:firework_explosion",
+                    "minecraft:fireworks",
+                    "minecraft:instrument",
+                    "minecraft:map_id",
+                    "minecraft:painting/variant",
+                    "minecraft:pot_decorations",
+                    "minecraft:potion_contents",
+                    "minecraft:tropical_fish/pattern",
+                    "minecraft:written_book_content")) {
+                if (components.contains(componentKey)) {
+                    hideTooltipComponent(components, componentKey);
+                }
+            }
         }
         if (!customData.isEmpty()) {
             components.put("minecraft:custom_data", customData);
@@ -1070,6 +1091,35 @@ public final class ItemStackNbt {
         copyTag(potion, "custom_color", tag, "CustomPotionColor");
         copyTag(potion, "custom_name", tag, "CustomPotionName");
         copyTag(potion, "custom_effects", tag, "CustomPotionEffects");
+    }
+
+    private static boolean hasHiddenAdditionalTooltip(CompoundTag components) {
+        if (components.contains("minecraft:hide_additional_tooltip")) {
+            return true;
+        }
+        for (String componentKey : List.of(
+                "minecraft:banner_patterns",
+                "minecraft:bees",
+                "minecraft:block_entity_data",
+                "minecraft:block_state",
+                "minecraft:bundle_contents",
+                "minecraft:charged_projectiles",
+                "minecraft:container",
+                "minecraft:container_loot",
+                "minecraft:firework_explosion",
+                "minecraft:fireworks",
+                "minecraft:instrument",
+                "minecraft:map_id",
+                "minecraft:painting/variant",
+                "minecraft:pot_decorations",
+                "minecraft:potion_contents",
+                "minecraft:tropical_fish/pattern",
+                "minecraft:written_book_content")) {
+            if (isTooltipComponentHidden(components, componentKey)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void readComponentBooks(CompoundTag components, CompoundTag tag) {
